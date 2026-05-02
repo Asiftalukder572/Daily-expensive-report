@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>হিসাব খাতা প্রো | সম্পূর্ণ আয়-ব্যয়, দোকান, স্কুল, পণ্য ট্র্যাকিং</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f5c3b;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --income: #10b981;
+            --expense: #ef4444;
+            --shadow: 0 8px 30px rgba(0,0,0,0.06);
+            --radius: 16px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+            background: linear-gradient(135deg, #e2eaf1, #f0f4f8);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .auth-screen {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 380px;
+            display: none;
+        }
+        .auth-screen.active {
+            display: block;
+        }
+        .auth-screen input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .app-container {
+            display: none;
+            width: 100%;
+            max-width: 1300px;
+            background: var(--surface);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .app-container.active {
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #0b4d34, #146b45);
+            color: #fff;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-tabs {
+            display: flex;
+            background: #edf2f7;
+            overflow-x: auto;
+            padding: 10px 20px;
+            gap: 10px;
+        }
+        .nav-tab {
+            padding: 8px 18px;
+            border-radius: 20px;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-tab.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .main-content {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-left: 4px solid;
+        }
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: #fff;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-income {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-expense {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        .lang-switch {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+        .lang-btn {
+            background: #fff3;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .lang-btn.active {
+            background: #fff;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- লগইন স্ক্রিন -->
+    <div id="loginScreen" class="auth-screen active">
+        <h2><span class="material-icons-round">lock</span> প্রবেশ করুন</h2>
+        <input type="text" id="loginUser" placeholder="ইউজারনেম" autocomplete="off">
+        <input type="password" id="loginPass" placeholder="পাসওয়ার্ড">
+        <button class="btn btn-primary" id="loginBtn"><span class="material-icons-round">login</span> লগইন</button>
+        <p style="margin-top:10px;font-size:0.8rem;">ডিফল্ট: admin / 123456</p>
+    </div>
+
+    <!-- মূল অ্যাপ -->
+    <div id="appScreen" class="app-container">
+        <div class="header">
+            <h2><span class="material-icons-round">account_balance_wallet</span> <span id="appTitle">হিসাব খাতা</span></h2>
+            <div>
+                <span class="material-icons-round">person</span> <span id="loggedUser"></span>
+                <button class="btn-outline" style="color:#fff;border-color:#fff;" id="logoutBtn">লগআউট</button>
+                <div class="lang-switch">
+                    <button class="lang-btn active" data-lang="bn">বাংলা</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                </div>
+            </div>
+        </div>
+        <div class="nav-tabs" id="navTabs">
+            <button class="nav-tab active" data-tab="dashboard"><span class="material-icons-round">dashboard</span> ড্যাশবোর্ড</button>
+            <button class="nav-tab" data-tab="transactions"><span class="material-icons-round">receipt</span> লেনদেন</button>
+            <button class="nav-tab" data-tab="loans"><span class="material-icons-round">handshake</span> ধার/পাওনা</button>
+            <button class="nav-tab" data-tab="shops"><span class="material-icons-round">store</span> দোকান</button>
+            <button class="nav-tab" data-tab="school"><span class="material-icons-round">school</span> স্কুল ফি</button>
+            <button class="nav-tab" data-tab="products"><span class="material-icons-round">inventory</span> পণ্য</button>
+            <button class="nav-tab" data-tab="statement"><span class="material-icons-round">description</span> স্টেটমেন্ট</button>
+            <button class="nav-tab" data-tab="notes"><span class="material-icons-round">event_note</span> নোট</button>
+            <button class="nav-tab" data-tab="settings"><span class="material-icons-round">settings</span> সেটিংস</button>
+        </div>
+        <div class="main-content" id="mainContent">
+            <!-- সেকশনগুলো ডায়নামিক্যালি তৈরি হবে -->
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ---------- ভাষা ডাটা ----------
+        const lang = {
+            bn: {
+                dashboard: "ড্যাশবোর্ড", transactions: "লেনদেন", loans: "ধার/পাওনা", shops: "দোকান", school: "স্কুল ফি",
+                products: "পণ্য", statement: "স্টেটমেন্ট", notes: "নোট", settings: "সেটিংস", income: "আয়", expense: "ব্যয়",
+                add: "যোগ করুন", filter: "ফিল্টার", all: "সব", today: "আজ", month: "মাস", year: "বছর", profit: "লাভ", loss: "ক্ষতি"
+            },
+            en: {
+                dashboard: "Dashboard", transactions: "Transactions", loans: "Loans", shops: "Shops", school: "School Fee",
+                products: "Products", statement: "Statement", notes: "Notes", settings: "Settings", income: "Income",
+                expense: "Expense", add: "Add", filter: "Filter", all: "All", today: "Today", month: "Month", year: "Year",
+                profit: "Profit", loss: "Loss"
+            }
+        };
+        let currentLang = 'bn';
+        function t(key) { return lang[currentLang]?.[key] || key; }
+
+        // ---------- অথেনটিকেশন ----------
+        let currentUser = null;
+        function getAuth() {
+            const data = localStorage.getItem('hisab_auth');
+            return data ? JSON.parse(data) : { username: 'admin', password: '123456' };
+        }
+        function setAuth(user) { localStorage.setItem('hisab_auth', JSON.stringify(user)); }
+
+        // ---------- ডেটা স্টোর ----------
+        function getData(key) { return JSON.parse(localStorage.getItem(key) || '[]'); }
+        function setData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+        let transactions = getData('tx');
+        let loans = getData('loans');
+        let shops = getData('shops');
+        let schoolFees = getData('school');
+        let products = getData('products');
+        let notes = getData('notes');
+
+        function saveAll() {
+            setData('tx', transactions);
+            setData('loans', loans);
+            setData('shops', shops);
+            setData('school', schoolFees);
+            setData('products', products);
+            setData('notes', notes);
+            renderCurrentTab();
+        }
+
+        // ---------- ইউটিলিটি ----------
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        const formatCurrency = (v) => new Intl.NumberFormat('bn-BD', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0 }).format(v);
+        const todayStr = () => new Date().toISOString().split('T')[0];
+        const nowTime = () => new Date().toTimeString().split(' ')[0].slice(0, 5);
+        const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0]; };
+        const yearStart = () => { const d = new Date(); return new Date(d.getFullYear(), 0, 1).toISOString().split('T')[0]; };
+        const parseAmt = (v) => parseFloat(String(v).replace(/,/g, '')) || 0;
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        // ---------- রেন্ডারিং ----------
+        function renderCurrentTab() {
+            const active = document.querySelector('.nav-tab.active')?.dataset.tab;
+            if (active) renderSection(active);
+        }
+
+        function renderSection(tab) {
+            const container = document.getElementById('mainContent');
+            if (tab === 'dashboard') renderDashboard(container);
+            else if (tab === 'transactions') renderTransactions(container);
+            else if (tab === 'loans') renderLoans(container);
+            else if (tab === 'shops') renderShops(container);
+            else if (tab === 'school') renderSchool(container);
+            else if (tab === 'products') renderProducts(container);
+            else if (tab === 'statement') renderStatement(container);
+            else if (tab === 'notes') renderNotes(container);
+            else if (tab === 'settings') renderSettings(container);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            renderSection(tab);
+        }
+
+        // ড্যাশবোর্ড
+        function renderDashboard(container) {
+            const today = todayStr(), mStart = monthStart(), yStart = yearStart();
+            let todayInc = 0, todayExp = 0, monthInc = 0, monthExp = 0, yearInc = 0, yearExp = 0;
+            transactions.forEach(t => {
+                const amt = parseFloat(t.amount) || 0;
+                if (t.date === today) { if (t.type === 'আয়') todayInc += amt; else todayExp += amt; }
+                if (t.date >= mStart) { if (t.type === 'আয়') monthInc += amt; else monthExp += amt; }
+                if (t.date >= yStart) { if (t.type === 'আয়') yearInc += amt; else yearExp += amt; }
+            });
+            const netMonth = monthInc - monthExp;
+            const netYear = yearInc - yearExp;
+
+            let html = `<div class="stats-grid">
+                <div class="card" style="border-color:var(--income);"><small>আজ আয়</small><h3>${formatCurrency(todayInc)}</h3></div>
+                <div class="card" style="border-color:var(--expense);"><small>আজ ব্যয়</small><h3>${formatCurrency(todayExp)}</h3></div>
+                <div class="card"><small>মাসিক আয়</small><h3>${formatCurrency(monthInc)}</h3></div>
+                <div class="card"><small>মাসিক ব্যয়</small><h3>${formatCurrency(monthExp)}</h3></div>
+                <div class="card"><small>বর্ষিক আয়</small><h3>${formatCurrency(yearInc)}</h3></div>
+                <div class="card"><small>বর্ষিক ব্যয়</small><h3>${formatCurrency(yearExp)}</h3></div>
+                <div class="card" style="border-color:${netMonth>=0?'var(--income)':'var(--expense)'};"><small>মাসিক ${netMonth>=0?'লাভ':'ক্ষতি'}</small><h3>${formatCurrency(netMonth)}</h3></div>
+                <div class="card"><small>বর্ষিক নিট</small><h3>${formatCurrency(netYear)}</h3></div>
+            </div>`;
+            // খরচ বিশ্লেষণ
+            const catExp = {};
+            transactions.filter(t => t.type === 'ব্যয়' && t.date >= mStart).forEach(t => {
+                const c = t.category || 'অন্যান্য';
+                catExp[c] = (catExp[c] || 0) + parseAmt(t.amount);
+            });
+            const sorted = Object.entries(catExp).sort((a, b) => b[1] - a[1]);
+            if (sorted.length) {
+                html += `<h4>খরচ বিশ্লেষণ</h4><ul>`;
+                sorted.forEach(([cat, amt]) => {
+                    html += `<li>${cat}: ${formatCurrency(amt)}</li>`;
+                });
+                html += `</ul><p><strong>পরামর্শ:</strong> ${sorted[0][0]} খাতে খরচ সবচেয়ে বেশি, এখানে নজর দিন।</p>`;
+            }
+            container.innerHTML = html;
+        }
+
+        // লেনদেন
+        function renderTransactions(container) {
+            let html = `
+                <h3>নতুন লেনদেন</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <input type="date" id="txDate" value="${todayStr()}">
+                    <input type="time" id="txTime" value="${nowTime()}">
+                    <select id="txType"><option value="আয়">আয়</option><option value="ব্যয়">ব্যয়</option></select>
+                    <input type="text" id="txCategory" placeholder="খাত">
+                    <input type="text" id="txDesc" placeholder="বিবরণ">
+                    <input type="text" id="txAmount" placeholder="টাকা">
+                    <button class="btn btn-primary" id="addTxBtn">যোগ</button>
+                </div>
+                <hr>
+                <select id="txFilterType"><option value="all">সব</option><option value="আয়">আয়</option><option value="ব্যয়">ব্যয়</option></select>
+                <input type="date" id="txFilterDate">
+                <div class="table-container" id="txTable"></div>
+            `;
+            container.innerHTML = html;
+            document.getElementById('addTxBtn').onclick = () => {
+                const tx = {
+                    id: uid(),
+                    date: document.getElementById('txDate').value,
+                    time: document.getElementById('txTime').value,
+                    type: document.getElementById('txType').value,
+                    category: document.getElementById('txCategory').value,
+                    description: document.getElementById('txDesc').value,
+                    amount: parseAmt(document.getElementById('txAmount').value)
+                };
+                transactions.push(tx);
+                saveAll();
+                toast('লেনদেন যোগ হয়েছে');
+            };
+            const showTx = () => {
+                const type = document.getElementById('txFilterType').value;
+                const date = document.getElementById('txFilterDate').value;
+                let data = transactions.filter(t => {
+                    if (type !== 'all' && t.type !== type) return false;
+                    if (date && t.date !== date) return false;
+                    return true;
+                }).sort((a, b) => b.date.localeCompare(a.date));
+                let tbody = '';
+                data.forEach(t => {
+                    tbody += `<tr onclick="editTx('${t.id}')"><td>${t.date} ${t.time||''}</td><td><span class="badge ${t.type==='আয়'?'badge-income':'badge-expense'}">${t.type}</span></td><td>${t.category||''}</td><td>${formatCurrency(t.amount)}</td></tr>`;
+                });
+                document.getElementById('txTable').innerHTML = `<table><tr><th>তারিখ-সময়</th><th>ধরন</th><th>খাত</th><th>টাকা</th></tr>${tbody}</table>`;
+            };
+            document.getElementById('txFilterType').onchange = showTx;
+            document.getElementById('txFilterDate').onchange = showTx;
+            showTx();
+            window.editTx = (id) => {
+                const tx = transactions.find(t => t.id === id);
+                if (!tx) return;
+                document.getElementById('txDate').value = tx.date;
+                document.getElementById('txTime').value = tx.time || '';
+                document.getElementById('txType').value = tx.type;
+                document.getElementById('txCategory').value = tx.category || '';
+                document.getElementById('txDesc').value = tx.description || '';
+                document.getElementById('txAmount').value = tx.amount;
+                transactions = transactions.filter(t => t.id !== id);
+                saveAll();
+            };
+        }
+
+        // দোকান (সংক্ষিপ্ত)
+        function renderShops(container) {
+            let html = `<h3>দোকান ব্যবস্থাপনা</h3>
+                <input type="text" id="shopName" placeholder="দোকানের নাম">
+                <button class="btn btn-primary" id="addShop">যোগ</button>
+                <hr><h4>প্রতি দোকানের খরচ</h4><table id="shopTable"></table>`;
+            container.innerHTML = html;
+            const render = () => {
+                let rows = '';
+                shops.forEach((shop, idx) => {
+                    const total = transactions.filter(t => t.shopId === shop.id && t.type === 'ব্যয়').reduce((s, t) => s + parseAmt(t.amount), 0);
+                    rows += `<tr><td>${shop.name}</td><td>${formatCurrency(total)}</td><td><button onclick="deleteShop('${shop.id}')">মুছুন</button></td></tr>`;
+                });
+                document.getElementById('shopTable').innerHTML = `<tr><th>দোকান</th><th>মোট খরচ</th><th>কাজ</th></tr>${rows}`;
+            };
+            document.getElementById('addShop').onclick = () => {
+                const name = document.getElementById('shopName').value.trim();
+                if (name) { shops.push({ id: uid(), name }); saveAll(); render(); }
+            };
+            window.deleteShop = (id) => { shops = shops.filter(s => s.id !== id); saveAll(); render(); };
+            render();
+        }
+
+        // স্কুল ফি
+        function renderSchool(container) {
+            let html = `<h3>স্কুল ফি</h3>
+                <input type="month" id="feeMonth"><input type="number" id="feeAmount" placeholder="টাকা">
+                <input type="text" id="feeMedium" placeholder="মাধ্যম (বিকাশ/নগদ)">
+                <input type="text" id="feeTrxId" placeholder="ট্রানজেকশন আইডি">
+                <input type="text" id="feeNote" placeholder="নোট">
+                <button class="btn btn-primary" id="addFee">যোগ</button>
+                <hr><table id="feeTable"></table>`;
+            container.innerHTML = html;
+            const render = () => {
+                let rows = '';
+                schoolFees.forEach(f => {
+                    rows += `<tr><td>${f.month}</td><td>${formatCurrency(f.amount)}</td><td>${f.medium}</td><td>${f.trxId}</td></tr>`;
+                });
+                document.getElementById('feeTable').innerHTML = `<tr><th>মাস</th><th>টাকা</th><th>মাধ্যম</th><th>ট্রানজেকশন</th></tr>${rows}`;
+            };
+            document.getElementById('addFee').onclick = () => {
+                const fee = {
+                    id: uid(),
+                    month: document.getElementById('feeMonth').value,
+                    amount: parseAmt(document.getElementById('feeAmount').value),
+                    medium: document.getElementById('feeMedium').value,
+                    trxId: document.getElementById('feeTrxId').value,
+                    note: document.getElementById('feeNote').value,
+                };
+                if (fee.month && fee.amount) { schoolFees.push(fee); saveAll(); render(); }
+            };
+            render();
+        }
+
+        // পণ্য ট্র্যাকিং
+        function renderProducts(container) {
+            let html = `<h3>পণ্য ট্র্যাকিং</h3>
+                <input type="text" id="prodName" placeholder="পণ্যের নাম">
+                <input type="date" id="prodLastDate" value="${todayStr()}">
+                <input type="number" id="prodPrice" placeholder="দাম">
+                <input type="number" id="prodDays" placeholder="কত দিন পর">
+                <button class="btn btn-primary" id="addProd">যোগ</button>
+                <hr><table id="prodTable"></table>`;
+            container.innerHTML = html;
+            const render = () => {
+                let rows = '';
+                products.forEach(p => {
+                    const nextDate = new Date(p.lastDate);
+                    nextDate.setDate(nextDate.getDate() + (p.intervalDays || 0));
+                    rows += `<tr><td>${p.name}</td><td>${p.lastDate}</td><td>${formatCurrency(p.price)}</td><td>পরবর্তী: ${nextDate.toISOString().split('T')[0]}</td></tr>`;
+                });
+                document.getElementById('prodTable').innerHTML = `<tr><th>পণ্য</th><th>শেষ কেনা</th><th>দাম</th><th>আনুমানিক</th></tr>${rows}`;
+            };
+            document.getElementById('addProd').onclick = () => {
+                const prod = {
+                    id: uid(),
+                    name: document.getElementById('prodName').value,
+                    lastDate: document.getElementById('prodLastDate').value,
+                    price: parseAmt(document.getElementById('prodPrice').value),
+                    intervalDays: parseInt(document.getElementById('prodDays').value) || 30
+                };
+                if (prod.name) { products.push(prod); saveAll(); render(); }
+            };
+            render();
+        }
+
+        // স্টেটমেন্ট (পিডিএফ সমর্থন সহ)
+        function renderStatement(container) {
+            let html = `
+                <h3>স্টেটমেন্ট</h3>
+                <input type="date" id="stmtStart" value="${monthStart()}">
+                <input type="date" id="stmtEnd" value="${todayStr()}">
+                <select id="stmtType"><option value="all">সব</option><option value="আয়">আয়</option><option value="ব্যয়">ব্যয়</option></select>
+                <button class="btn btn-primary" id="showStmt">দেখুন</button>
+                <button class="btn btn-outline" id="printStmt">প্রিন্ট / PDF</button>
+                <div id="stmtResult"></div>`;
+            container.innerHTML = html;
+            document.getElementById('showStmt').onclick = () => {
+                const start = document.getElementById('stmtStart').value;
+                const end = document.getElementById('stmtEnd').value;
+                const type = document.getElementById('stmtType').value;
+                let data = transactions.filter(t => t.date >= start && t.date <= end && (type === 'all' || t.type === type));
+                let totalInc = 0, totalExp = 0;
+                let rows = '';
+                data.forEach(t => {
+                    const amt = parseAmt(t.amount);
+                    if (t.type === 'আয়') totalInc += amt;
+                    else totalExp += amt;
+                    rows += `<tr><td>${t.date} ${t.time||''}</td><td><span class="badge ${t.type==='আয়'?'badge-income':'badge-expense'}">${t.type}</span></td><td>${t.category||''}</td><td>${formatCurrency(amt)}</td></tr>`;
+                });
+                document.getElementById('stmtResult').innerHTML = `
+                    <table><tr><th>তারিখ-সময়</th><th>ধরন</th><th>খাত</th><th>টাকা</th></tr>${rows}</table>
+                    <p><strong>মোট আয়:</strong> ${formatCurrency(totalInc)} | <strong>মোট ব্যয়:</strong> ${formatCurrency(totalExp)} | <strong>নিট:</strong> ${formatCurrency(totalInc - totalExp)}</p>`;
+            };
+            document.getElementById('printStmt').onclick = () => window.print();
+        }
+
+        // নোট (ক্যালেন্ডার স্টাইল)
+        function renderNotes(container) {
+            let html = `<h3>নোট/রিমাইন্ডার</h3>
+                <input type="date" id="noteDate" value="${todayStr()}">
+                <input type="text" id="noteText" placeholder="নোট লিখুন">
+                <button class="btn btn-primary" id="addNote">যোগ</button>
+                <hr><ul id="noteList"></ul>`;
+            container.innerHTML = html;
+            const render = () => {
+                let items = '';
+                notes.sort((a, b) => a.date.localeCompare(b.date));
+                notes.forEach(n => {
+                    items += `<li>${n.date}: ${n.text} <button onclick="deleteNote('${n.id}')">মুছুন</button></li>`;
+                });
+                document.getElementById('noteList').innerHTML = items;
+            };
+            document.getElementById('addNote').onclick = () => {
+                const note = { id: uid(), date: document.getElementById('noteDate').value, text: document.getElementById('noteText').value };
+                if (note.text) { notes.push(note); saveAll(); render(); }
+            };
+            window.deleteNote = (id) => { notes = notes.filter(n => n.id !== id); saveAll(); render(); };
+            render();
+        }
+
+        // সেটিংস
+        function renderSettings(container) {
+            container.innerHTML = `<h3>পাসওয়ার্ড পরিবর্তন</h3>
+                <input type="password" id="newPass" placeholder="নতুন পাসওয়ার্ড">
+                <button class="btn btn-primary" id="changePass">আপডেট</button>
+                <hr><button id="backupBtn" class="btn btn-outline">ডেটা ব্যাকআপ</button>
+                <input type="file" id="restoreFile" accept=".json" hidden>`;
+            document.getElementById('changePass').onclick = () => {
+                const pass = document.getElementById('newPass').value;
+                if (pass) { setAuth({ ...getAuth(), password: pass }); toast('পাসওয়ার্ড আপডেট হয়েছে'); }
+            };
+            document.getElementById('backupBtn').onclick = () => {
+                const data = { transactions, loans, shops, schoolFees, products, notes };
+                const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'hisab_backup.json';
+                a.click();
+            };
+        }
+
+        // ---------- লগইন লজিক ----------
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            const auth = getAuth();
+            if (auth.username === user && auth.password === pass) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('appScreen').classList.add('active');
+                document.getElementById('loggedUser').textContent = user;
+                switchTab('dashboard');
+            } else {
+                toast('ভুল ইউজার বা পাসওয়ার্ড');
+            }
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            currentUser = null;
+            document.getElementById('appScreen').classList.remove('active');
+            document.getElementById('loginScreen').classList.add('active');
+        });
+
+        // ভাষা পরিবর্তন
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = btn.dataset.lang;
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('appTitle').textContent = t('dashboard');
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    const key = tab.dataset.tab;
+                    if (lang[currentLang]?.[key]) tab.childNodes[1].textContent = ' ' + lang[currentLang][key];
+                });
+                renderCurrentTab();
+            });
+        });
+
+        // ন্যাভ ট্যাব
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        // ডিফল্ট auth সেট না থাকলে তৈরি
+        if (!localStorage.getItem('hisab_auth')) {
+            localStorage.setItem('hisab_auth', JSON.stringify({ username: 'admin', password: '123456' }));
+        }
+    </script>
+</body>
+</html>
